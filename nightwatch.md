@@ -3,6 +3,8 @@ name: nightwatch
 description: "Automated memory consolidation: clean up backups, archive stale files, detect duplicates"
 category: maintenance
 complexity: advanced
+# Optional: list MCP servers your setup uses (e.g., for external memory integration)
+# mcp-servers: [mem0, memory-keeper]
 ---
 
 # /nightwatch — Automated Memory Consolidation
@@ -225,12 +227,16 @@ FOR EACH FINDING:
    +-- No specific rule
        +-- Apply standard logic above
 
-7. MEM0/EXTERNAL MEMORY PROMOTION (Monthly tier only)
+# Optional: External memory integration (e.g., Mem0, Pinecone, custom store)
+# Remove or skip this step if you don't use an external memory system.
+7. EXTERNAL MEMORY PROMOTION (Monthly tier only)
    +-- Knowledge found in 2+ projects AND project-independent
    |   +-- Candidate for external memory store (max 5 calls per monthly run)
    |     Check first if it already exists (max 5 search calls)
    +-- Project-specific knowledge
        +-- Stays where it is
+   +-- No external memory configured
+       +-- SKIP this step entirely
 ```
 
 ### Safety checks BEFORE every action

@@ -28,7 +28,7 @@ Nightwatch addresses all of these automatically, conservatively, and with full r
 ## Quick Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/nightwatch-claude.git
+git clone https://github.com/sven-withus/nightwatch-claude.git
 cd nightwatch-claude
 ./install.sh
 ```
