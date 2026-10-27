@@ -2,28 +2,28 @@
 
 Automated memory consolidation for [Claude Code](https://docs.anthropic.com/en/docs/claude-code).
 
-Nightwatch runs as a nightly cron job (or manually), scans all your projects with `.claude/` directories, and autonomously cleans up stale context files, misplaced backups, duplicates, and completed items — keeping your Claude Code memory lean and your context window uncluttered.
+Nightwatch runs as a nightly cron job (or manually), scans all your projects with `.claude/` directories, and autonomously cleans up stale context files, misplaced backups, duplicates, and completed items. This keeps your Claude Code memory small and your context window free of outdated files.
 
-## Why?
+## Why I built this
 
-If you use Claude Code across multiple projects, you've probably noticed:
+I use Claude Code across many projects, and each of them keeps its own memory in `.claude/`. Over time these folders filled up, and every new session loaded that material into the context window again:
 
 - **Backup drift:** `*.backup_*` files accumulate in `context/` and `memory/` folders, bloating the context window when agents scan those directories
 - **Stale files:** Old plans, audit reports, and analysis files from weeks ago linger in `context/`, consuming tokens on every session start
 - **Completed items pile up:** Tasks marked "done" and bugs marked "fixed" stay in `current-task.md` and `bugs-open.md`, making these files grow indefinitely
 - **Duplicate content:** The same information ends up in multiple files across projects
 
-Nightwatch addresses all of these automatically, conservatively, and with full rollback capability.
+Cleaning this up by hand in every project was not practical, so I wrote Nightwatch to do it as an unattended Claude Code session every night. Because it changes memory files without anyone watching, it copies every file to a trash folder before touching it, and the dry-run mode shows the planned actions first.
 
 ## Features
 
-- **Multi-agent architecture** — parallel read-only scanners per project, sequential controller for decisions
-- **3-tier schedule** — daily (backups, stale files), weekly (cross-project duplicates), monthly (trash cleanup)
-- **Learning memory** — `memory.md` stores rules from user feedback, preventing repeated mistakes
-- **Full rollback** — every file is copied to `~/nightwatch/trash/` before any change, retained for 30 days
-- **Dry-run mode** — always test first with `--dry-run` to see what would happen
-- **Conservative by default** — when uncertain, Nightwatch marks files for review instead of deleting them
-- **Structured logs** — every run produces a detailed Markdown log with project summaries, actions, and statistics
+- **Multi-agent architecture:** parallel read-only scanners per project, sequential controller for decisions
+- **3-tier schedule:** daily (backups, stale files), weekly (cross-project duplicates), monthly (trash cleanup)
+- **Learning memory:** `memory.md` stores rules from user feedback, preventing repeated mistakes
+- **Full rollback:** every file is copied to `~/nightwatch/trash/` before any change, retained for 30 days
+- **Dry-run mode:** always test first with `--dry-run` to see what would happen
+- **Conservative by default:** when uncertain, Nightwatch marks files for review instead of deleting them
+- **Structured logs:** every run produces a detailed Markdown log with project summaries, actions, and statistics
 
 ## Quick Install
 
@@ -117,22 +117,22 @@ See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for all options.
 - Auto-merge partial duplicates
 - Touch credentials or `.env` files
 
-## Dry-Run First!
+## Dry-Run First
 
 **Always run `--dry-run` before your first live run.** This shows exactly what Nightwatch would do without changing any files. Review the output, then run live when you're comfortable.
 
 ## Known Limitations
 
 - **Path protection in dontAsk mode:** Claude Code blocks writes to `~/.claude/` in unattended mode. Nightwatch works around this by outputting logs to stdout (captured by `run.sh`) and placing the trash directory outside `~/.claude/`.
-- **Bash pattern syntax:** Tool patterns like `Bash(mkdir:*)` don't work in CLI `--allowedTools` arguments — only in `settings.json`. Nightwatch uses unrestricted `Bash` with safety enforced via boundaries and budget caps.
+- **Bash pattern syntax:** Tool patterns like `Bash(mkdir:*)` don't work in CLI `--allowedTools` arguments, only in `settings.json`. Nightwatch uses unrestricted `Bash` with safety enforced via boundaries and budget caps.
 - **LLM overgeneralization:** If one tool fails, the agent may assume similar tools also fail. The command includes explicit tool availability reminders to counteract this.
 
 See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for solutions to common issues.
 
 ## Example Logs
 
-- [Dry-run example](examples/dry-run-log.md) — shows planned actions without execution
-- [Live-run example](examples/live-run-log.md) — shows executed actions with statistics
+- [Dry-run example](examples/dry-run-log.md): shows planned actions without execution
+- [Live-run example](examples/live-run-log.md): shows executed actions with statistics
 
 ## Project Structure
 
@@ -158,9 +158,9 @@ See [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) for solutions to common i
 ## Cost
 
 Typical costs per run:
-- Dry-run (3 projects): $0.10 - $0.30
-- Live run (3 projects): $0.15 - $0.50
-- Live run (10 projects): $0.50 - $2.00
+- Dry-run (3 projects): $0.10 to $0.30
+- Live run (3 projects): $0.15 to $0.50
+- Live run (10 projects): $0.50 to $2.00
 
 The default `--max-budget-usd 5` cap prevents surprise bills.
 
